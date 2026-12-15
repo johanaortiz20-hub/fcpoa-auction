@@ -24,15 +24,31 @@
     .container { max-width: 1100px; margin: 20px auto; padding: 0 14px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
     .card { background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: flex; flex-direction: column; border: 1px solid #e1e4e8; }
-    .basket-img { width: 100%; height: 220px; object-fit: cover; background: #eaeaea; display: flex; align-items: center; justify-content: center; color: #777; font-size: 0.9rem; }
+    
+    /* Interactive Image Styles */
+    .basket-img { width: 100%; height: 220px; object-fit: cover; background: #eaeaea; display: flex; align-items: center; justify-content: center; color: #777; font-size: 0.9rem; cursor: zoom-in; transition: transform 0.2s, filter 0.2s; }
+    .basket-img:hover { filter: brightness(0.9); }
+    .img-hint { font-size: 0.7rem; color: #777; margin-top: 4px; display: block; text-align: center; font-style: italic; }
+
+    /* Lightbox Modal Overlay */
+    .lightbox { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.9); justify-content: center; align-items: center; cursor: zoom-out; opacity: 0; transition: opacity 0.3s ease; }
+    .lightbox.show { display: flex; opacity: 1; }
+    .lightbox-img { max-width: 90%; max-height: 85%; border-radius: 8px; border: 3px solid white; box-shadow: 0 4px 30px rgba(0,0,0,0.5); transform: scale(0.9); transition: transform 0.3s ease; }
+    .lightbox.show .lightbox-img { transform: scale(1); }
+    .lightbox-close { position: absolute; top: 20px; right: 20px; font-size: 2.5rem; color: white; cursor: pointer; user-select: none; font-weight: bold; }
+    .lightbox-caption { position: absolute; bottom: 30px; color: white; font-size: 1.2rem; font-weight: bold; background: rgba(0,0,0,0.6); padding: 8px 16px; border-radius: 20px; }
+
     .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
     .basket-title { font-size: 1.2rem; font-weight: 700; color: var(--navy); margin: 0 0 4px 0; }
-    .basket-theme { font-size: 0.85rem; color: #666; font-weight: 600; text-transform: uppercase; margin-bottom: 12px; }
+    .basket-theme { font-size: 0.8rem; color: #666; font-weight: 700; text-transform: uppercase; margin-bottom: 8px; }
+    .basket-summary { font-size: 0.9rem; color: #333; margin: 0 0 8px 0; line-height: 1.4; }
+    .basket-items { margin: 0 0 14px 0; padding-left: 18px; font-size: 0.85rem; color: #444; background: #fdfdfd; border: 1px solid #eee; border-radius: 6px; padding-top: 8px; padding-bottom: 8px; }
+    .basket-items li { margin-bottom: 4px; }
     .price-box { background: #f8f9fa; border-left: 4px solid var(--gold); padding: 10px 12px; border-radius: 4px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
     .price-box .high-bid { font-size: 1.4rem; font-weight: 800; color: var(--green); }
     .price-box .leader { font-size: 0.8rem; color: #555; }
     form.bid-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
-    input, button { padding: 10px 12px; border-radius: 6px; border: 1px solid #ccc; font-size: 0.95rem; }
+    input, textarea, button { padding: 10px 12px; border-radius: 6px; border: 1px solid #ccc; font-size: 0.95rem; }
     button.btn-bid { background: var(--navy); color: white; font-weight: bold; border: none; cursor: pointer; transition: 0.2s; }
     button.btn-bid:hover { background: #143560; }
     button.btn-bid:disabled { background: #999; cursor: not-allowed; }
@@ -44,6 +60,7 @@
     .admin-table th, .admin-table td { border: 1px solid #ddd; padding: 8px; text-align: left; }
     .admin-table th { background: var(--navy); color: white; }
     .msg { font-size: 0.85rem; font-weight: bold; margin-top: 4px; }
+    .edit-basket-box { background: #f8f9fa; border: 1px solid #ddd; padding: 12px; border-radius: 8px; }
   </style>
 </head>
 <body>
@@ -94,15 +111,10 @@
         </div>
       </div>
 
-      <h3>2. Upload / Update Basket Photos</h3>
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:16px;">
-        <div><label>1. Sleigh Your Goals</label><input type="file" accept="image/*" onchange="handleImageUpload(event, 'b1')" /></div>
-        <div><label>2. Mistletoe Makeover</label><input type="file" accept="image/*" onchange="handleImageUpload(event, 'b2')" /></div>
-        <div><label>3. Jingle Bells & Boarding Passes</label><input type="file" accept="image/*" onchange="handleImageUpload(event, 'b3')" /></div>
-        <div><label>4. Dashing Through the Dough</label><input type="file" accept="image/*" onchange="handleImageUpload(event, 'b4')" /></div>
-      </div>
+      <h3>2. Customize Basket Photos, Summaries & 4 Included Items</h3>
+      <div id="admin-basket-editors" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:14px; margin-bottom:16px;"></div>
 
-      <button class="btn-bid" onclick="saveSettings()" style="background:var(--green);">💾 Save Settings & Photos</button>
+      <button class="btn-bid" onclick="saveSettings()" style="background:var(--green);">💾 Save All Settings, Photos & Items</button>
       <span id="save-status" style="margin-left:10px; font-weight:bold; color:var(--green);"></span>
 
       <hr style="margin:24px 0;" />
@@ -142,11 +154,18 @@
   </div>
 </div>
 
+<!-- Lightbox Modal Container -->
+<div id="lightbox" class="lightbox" onclick="closeLightbox()">
+  <span class="lightbox-close">&times;</span>
+  <img id="lightbox-img" class="lightbox-img" src="" alt="Enlarged view" />
+  <div id="lightbox-caption" class="lightbox-caption"></div>
+</div>
+
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-  // ⚠️ PASTE YOUR FIREBASE APP CONFIG DETAILS HERE:
+  // ⚠️ PASTE YOUR REAL FIREBASE CONFIG KEYS BELOW:
   const firebaseConfig = {
     apiKey: "AIzaSyB-331HC6eZr_GFatNUOaWWhdR8szJRob0",
     authDomain: "fcpoa-christmas-baskets.firebaseapp.com",
@@ -159,11 +178,35 @@
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 
-  const BASKETS = [
-    { id: "b1", name: "Sleigh Your Goals", theme: "Health / Fitness" },
-    { id: "b2", name: "Mistletoe Makeover", theme: "Beauty & Spa" },
-    { id: "b3", name: "Jingle Bells & Boarding Passes", theme: "Travel" },
-    { id: "b4", name: "Dashing Through the Dough", theme: "Baking" }
+  const DEFAULT_BASKETS = [
+    {
+      id: "b1",
+      name: "Sleigh Your Goals",
+      theme: "Health / Fitness",
+      summary: "Everything you need to crush your New Year fitness goals and stay energized!",
+      items: ["Insulated Stainless Steel Water Bottle", "Resistance Bands & Workout Gear", "Fitness Tracker / Gym Accessories", "Healthy Protein & Recovery Snacks"]
+    },
+    {
+      id: "b2",
+      name: "Mistletoe Makeover",
+      theme: "Beauty & Spa",
+      summary: "Treat yourself or a loved one to a relaxing, luxurious at-home holiday spa day.",
+      items: ["Luxury Scented Holiday Candle & Bath Bombs", "Hydrating Facial Masks & Skincare Set", "Plush Spa Robe / Cozy Slippers", "Aromatherapy Body Lotion & Essential Oils"]
+    },
+    {
+      id: "b3",
+      name: "Jingle Bells & Boarding Passes",
+      theme: "Travel",
+      summary: "Pack your bags! Essential comfort and organization gear for your next getaway.",
+      items: ["Weekender Travel Bag / Packing Cubes", "Memory Foam Travel Neck Pillow & Eye Mask", "Portable Power Bank Charger", "Insulated Travel Tumbler & Luggage Tags"]
+    },
+    {
+      id: "b4",
+      name: "Dashing Through the Dough",
+      theme: "Baking",
+      summary: "Whip up delicious holiday cookies, pies, and treats for the whole family!",
+      items: ["Silicone Baking Mats & Mixing Bowls", "Holiday Cookie Cutters & Spatula Set", "Gourmet Vanilla, Sprinkles & Baking Mixes", "Festive Oven Mitts & Apron Set"]
+    }
   ];
 
   let settings = {
@@ -171,7 +214,8 @@
     increment: 1,
     startTime: "2026-12-15T00:00",
     endTime: "2026-12-22T13:00",
-    images: {}
+    images: {},
+    details: {}
   };
 
   let publicBids = [];
@@ -186,6 +230,49 @@
     return name.trim().split(/\s+/).map(p => p[0].toUpperCase() + ".").join("");
   }
 
+  function getBasketDetails(b) {
+    const custom = settings.details && settings.details[b.id];
+    return {
+      summary: (custom && custom.summary) ? custom.summary : b.summary,
+      items: (custom && custom.items && custom.items.length === 4) ? custom.items : b.items
+    };
+  }
+
+  function renderAdminEditors() {
+    const container = document.getElementById("admin-basket-editors");
+    container.innerHTML = DEFAULT_BASKETS.map(b => {
+      const det = getBasketDetails(b);
+      return `
+        <div class="edit-basket-box">
+          <strong>${b.name}</strong> (${b.theme})<br/><br/>
+          <label style="font-size:0.8rem; font-weight:bold;">Photo Upload:</label>
+          <input type="file" accept="image/*" onchange="handleImageUpload(event, '${b.id}')" style="width:100%; margin-bottom:8px;" />
+          <label style="font-size:0.8rem; font-weight:bold;">Basket Summary:</label>
+          <textarea id="sum-${b.id}" rows="2" style="width:100%; margin-bottom:8px;">${det.summary}</textarea>
+          <label style="font-size:0.8rem; font-weight:bold;">4 Included Items:</label>
+          <input type="text" id="item1-${b.id}" value="${det.items[0]}" placeholder="Item 1" style="width:100%; margin-bottom:4px;" />
+          <input type="text" id="item2-${b.id}" value="${det.items[1]}" placeholder="Item 2" style="width:100%; margin-bottom:4px;" />
+          <input type="text" id="item3-${b.id}" value="${det.items[2]}" placeholder="Item 3" style="width:100%; margin-bottom:4px;" />
+          <input type="text" id="item4-${b.id}" value="${det.items[3]}" placeholder="Item 4" style="width:100%;" />
+        </div>
+      `;
+    }).join("");
+  }
+
+  // Lightbox View Functions
+  window.openLightbox = function(src, name) {
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lightbox-img");
+    const lbCap = document.getElementById("lightbox-caption");
+    lbImg.src = src;
+    lbCap.innerText = name;
+    lb.classList.add("show");
+  };
+
+  window.closeLightbox = function() {
+    document.getElementById("lightbox").classList.remove("show");
+  };
+
   onSnapshot(doc(db, "auction", "settings"), (snap) => {
     if (snap.exists()) {
       const data = snap.data();
@@ -197,6 +284,7 @@
       document.getElementById("schedule-display").innerText =
         `Opens: ${settings.startTime.replace("T", " ")} CST | Closes: ${settings.endTime.replace("T", " ")} CST`;
     }
+    renderAdminEditors();
     renderBaskets();
   });
 
@@ -210,11 +298,12 @@
     const now = Date.now();
     const isOpen = now >= parseCST(settings.startTime) && now < parseCST(settings.endTime);
 
-    grid.innerHTML = BASKETS.map(b => {
+    grid.innerHTML = DEFAULT_BASKETS.map(b => {
       const bBids = publicBids.filter(x => x.basketId === b.id).sort((a,b) => b.amount - a.amount);
       const topBid = bBids[0];
       const nextMin = topBid ? (topBid.amount + Number(settings.increment)) : Number(settings.minBid);
       const imgSrc = (settings.images && settings.images[b.id]) ? settings.images[b.id] : "";
+      const det = getBasketDetails(b);
 
       const historyHTML = bBids.length === 0
         ? `<div style="color:#888;">No bids yet. Start at $${settings.minBid}!</div>`
@@ -227,10 +316,19 @@
 
       return `
         <div class="card">
-          ${imgSrc ? `<img class="basket-img" src="${imgSrc}" alt="${b.name}" />` : `<div class="basket-img">📷 Basket Photo Coming Soon</div>`}
+          ${imgSrc ? `
+            <div style="position:relative;">
+              <img class="basket-img" src="${imgSrc}" alt="${b.name}" onclick="openLightbox('${imgSrc}', '${b.name}')" />
+              <span class="img-hint">🔍 Tap photo to enlarge</span>
+            </div>
+          ` : `<div class="basket-img">📷 Basket Photo Coming Soon</div>`}
           <div class="card-body">
             <h2 class="basket-title">${b.name}</h2>
             <div class="basket-theme">${b.theme}</div>
+            <p class="basket-summary">${det.summary}</p>
+            <ul class="basket-items">
+              ${det.items.map(it => `<li>🎁 ${it}</li>`).join("")}
+            </ul>
             
             <div class="price-box">
               <div>
@@ -344,6 +442,7 @@
     if (pass === "FCPOA2026") {
       document.getElementById("admin-login").style.display = "none";
       document.getElementById("admin-content").style.display = "block";
+      renderAdminEditors();
       loadPrivateBids();
     } else {
       document.getElementById("admin-err").innerText = "Invalid Passcode.";
@@ -372,12 +471,26 @@
   };
 
   window.saveSettings = async () => {
+    const updatedDetails = {};
+    DEFAULT_BASKETS.forEach(b => {
+      updatedDetails[b.id] = {
+        summary: document.getElementById(`sum-${b.id}`).value.trim(),
+        items: [
+          document.getElementById(`item1-${b.id}`).value.trim(),
+          document.getElementById(`item2-${b.id}`).value.trim(),
+          document.getElementById(`item3-${b.id}`).value.trim(),
+          document.getElementById(`item4-${b.id}`).value.trim()
+        ]
+      };
+    });
+
     const newSettings = {
       minBid: Number(document.getElementById("cfg-min").value),
       increment: Number(document.getElementById("cfg-inc").value),
       startTime: document.getElementById("cfg-start").value,
       endTime: document.getElementById("cfg-end").value,
       images: { ...(settings.images || {}), ...pendingImages },
+      details: updatedDetails,
       passcode: "FCPOA2026"
     };
     await setDoc(doc(db, "auction", "settings"), newSettings);
@@ -394,7 +507,7 @@
 
   function renderAdminTables() {
     const winnersBody = document.getElementById("winners-body");
-    winnersBody.innerHTML = BASKETS.map(b => {
+    winnersBody.innerHTML = DEFAULT_BASKETS.map(b => {
       const bBids = privateBids.filter(x => x.basketId === b.id).sort((a,b) => b.amount - a.amount);
       const win = bBids[0];
       if (!win) return `<tr><td><strong>${b.name}</strong></td><td colspan="5">No bids placed</td></tr>`;
@@ -413,7 +526,7 @@
 
     const allBody = document.getElementById("all-bids-body");
     allBody.innerHTML = privateBids.map(b => {
-      const bName = BASKETS.find(x => x.id === b.basketId)?.name || b.basketId;
+      const bName = DEFAULT_BASKETS.find(x => x.id === b.basketId)?.name || b.basketId;
       const timeStr = new Date(b.timestamp).toLocaleString("en-US", { timeZone: "America/Chicago" });
       return `
         <tr>
@@ -431,7 +544,7 @@
 
   window.exportCSV = () => {
     let csv = "Basket,Status,Bid Amount,Full Name,Public Initials,Command,Phone Number,Timestamp (CST)\n";
-    BASKETS.forEach(b => {
+    DEFAULT_BASKETS.forEach(b => {
       const bBids = privateBids.filter(x => x.basketId === b.id).sort((a,b) => b.amount - a.amount);
       bBids.forEach((bid, idx) => {
         const status = idx === 0 ? "WINNER" : "Outbid";
