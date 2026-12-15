@@ -23,6 +23,14 @@
     .timer-banner.closed { background: #555; }
     .container { max-width: 1100px; margin: 20px auto; padding: 0 14px; }
     
+    /* Rules Section Styling */
+    .rules-container { background: white; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 24px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .rules-header { background: #f8f9fa; padding: 14px 16px; font-weight: bold; color: var(--navy); display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
+    .rules-content { display: none; padding: 20px; border-top: 1px solid #ddd; max-height: 400px; overflow-y: auto; text-align: left; font-size: 0.9rem; line-height: 1.5; }
+    .rules-content h4 { margin-top: 14px; margin-bottom: 6px; color: var(--navy); border-bottom: 1px solid #eee; padding-bottom: 4px; }
+    .rules-content p, .rules-content ul { margin: 0 0 10px 0; padding-left: 20px; }
+    .rules-content li { margin-bottom: 4px; }
+
     /* 2x2 Desktop Grid, 1x1 Mobile Grid */
     .grid { 
       display: grid; 
@@ -84,6 +92,52 @@
 <div id="timer-banner" class="timer-banner">Loading auction clock...</div>
 
 <div class="container">
+  
+  <!-- COLLAPSIBLE RULES & PROCEDURES SECTION -->
+  <div class="rules-container">
+    <div class="rules-header" onclick="toggleRules()">
+      <span>📋 View Silent Auction Rules & Procedures</span>
+      <span id="rules-arrow">▼</span>
+    </div>
+    <div id="rules-content" class="rules-content">
+      <h4>1. Purpose</h4>
+      <p>The purpose of the Christmas Basket Silent Auction is to raise funds in support of MNCC First Class Petty Officer Association (FCPOA) activities and initiatives through the voluntary competitive sale of Christmas gift baskets.</p>
+      
+      <h4>2. Auction Period</h4>
+      <ul>
+        <li><strong>Auction Opens:</strong> 15 December 2026.</li>
+        <li><strong>Auction Closes:</strong> 22 December 2026 at 1300 Central Time.</li>
+        <li>Bids received after the designated closing time will not be accepted.</li>
+      </ul>
+
+      <h4>3. Participation & Eligibility</h4>
+      <ul>
+        <li>Participation in the silent auction is strictly voluntary.</li>
+        <li>No entry fee, donation, or purchase is required to participate or submit a bid. Bidders must be organization members.</li>
+        <li>Participants may bid on one or more baskets. No pressure or coercion shall be applied.</li>
+        <li>All participation complies with applicable command policies and ethics regulations.</li>
+      </ul>
+
+      <h4>4. Bidding Procedures</h4>
+      <ul>
+        <li>Each basket has an established minimum starting bid of <strong>\$5.00</strong>.</li>
+        <li>Each subsequent bid must exceed the current highest bid by the established increment of <strong>\$1.00</strong>.</li>
+        <li>Participants must provide their full name, command, phone number, email address, and bid amount. Only initials and bid amount are displayed publicly.</li>
+        <li>No payment is collected at the time of bidding. Bids represent a binding commitment to purchase if declared the successful winner.</li>
+      </ul>
+
+      <h4>5. Determination of Winners & Basket Collection</h4>
+      <ul>
+        <li>The participant with the highest valid bid for each basket at closing time will be declared the successful bidder. In the event of identical high bids, the earliest bid takes precedence.</li>
+        <li>Successful winners will be notified and must submit payment within 48 hours.</li>
+        <li>If a winner declines or fails to pay, the basket may be offered to the next highest valid bidder.</li>
+      </ul>
+
+      <h4>6. Ethical Standards & Gambling Prohibition</h4>
+      <p>This event is a competitive sale of goods and complies fully with Department of Defense (DoD) and Department of the Navy ethics policies. No raffles, lotteries, or games of chance are utilized.</p>
+    </div>
+  </div>
+
   <div id="baskets-grid" class="grid"></div>
 
   <div class="admin-toggle">
@@ -274,21 +328,22 @@
       const det = getBasketDetails(b);
       return `
         <div class="edit-basket-box">
-          <strong>${b.name}</strong> (${b.theme})<br/><br/>
+          <strong>\${b.name}</strong> (\${b.theme})<br/><br/>
           <label style="font-size:0.8rem; font-weight:bold;">Photo Upload:</label>
           <input type="file" accept="image/*" onchange="handleImageUpload(event, '${b.id}')" style="width:100%; margin-bottom:8px;" />
           <label style="font-size:0.8rem; font-weight:bold;">Basket Summary:</label>
-          <textarea id="sum-${b.id}" rows="2" style="width:100%; margin-bottom:8px;">${det.summary}</textarea>
+          <textarea id="sum-\${b.id}" rows="2" style="width:100%; margin-bottom:8px;">\${det.summary}</textarea>
           <label style="font-size:0.8rem; font-weight:bold;">4 Included Items:</label>
-          <input type="text" id="item1-${b.id}" value="${det.items[0]}" placeholder="Item 1" style="width:100%; margin-bottom:4px;" />
-          <input type="text" id="item2-${b.id}" value="${det.items[1]}" placeholder="Item 2" style="width:100%; margin-bottom:4px;" />
-          <input type="text" id="item3-${b.id}" value="${det.items[2]}" placeholder="Item 3" style="width:100%; margin-bottom:4px;" />
-          <input type="text" id="item4-${b.id}" value="${det.items[3]}" placeholder="Item 4" style="width:100%;" />
+          <input type="text" id="item1-\${b.id}" value="\${det.items[0]}" placeholder="Item 1" style="width:100%; margin-bottom:4px;" />
+          <input type="text" id="item2-\${b.id}" value="\${det.items[1]}" placeholder="Item 2" style="width:100%; margin-bottom:4px;" />
+          <input type="text" id="item3-\${b.id}" value="\${det.items[2]}" placeholder="Item 3" style="width:100%; margin-bottom:4px;" />
+          <input type="text" id="item4-\${b.id}" value="\${det.items[3]}" placeholder="Item 4" style="width:100%;" />
         </div>
       `;
     }).join("");
   }
 
+  // Lightbox View Functions
   window.openLightbox = function(src, name) {
     const lb = document.getElementById("lightbox");
     const lbImg = document.getElementById("lightbox-img");
@@ -338,7 +393,7 @@
         <div class="card">
           ${imgSrc ? `
             <div style="position:relative;">
-              <img class="basket-img" src="${imgSrc}" alt="${b.name}" onclick="openLightbox('${imgSrc}', '${b.name}')" />
+              <img class="basket-img" src="\${imgSrc}" alt="\${b.name}" onclick="openLightbox('\${imgSrc}', '\${b.name}')" />
               <span class="img-hint">🔍 Tap photo to enlarge</span>
             </div>
           ` : `<div class="basket-img">📷 Basket Photo Coming Soon</div>`}
@@ -361,13 +416,13 @@
             </div>
 
             <form class="bid-form" onsubmit="window.submitBasketBid(event, '${b.id}', ${nextMin})">
-              <input type="text" id="name-${b.id}" placeholder="Full Name (Private to Organizer)" required ${!isOpen ? 'disabled' : ''} />
-              <input type="text" id="cmd-${b.id}" placeholder="Command (Private to Organizer)" required ${!isOpen ? 'disabled' : ''} />
-              <input type="tel" id="phone-${b.id}" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" oninput="window.filterPhoneInput(this)" placeholder="10-Digit Phone (Numbers Only, e.g. 9015551234)" required ${!isOpen ? 'disabled' : ''} />
-              <input type="email" id="email-${b.id}" placeholder="Email Address (Private to Organizer)" required ${!isOpen ? 'disabled' : ''} />
+              <input type="text" id="name-\${b.id}" placeholder="Full Name (Private to Organizer)" required \${!isOpen ? 'disabled' : ''} />
+              <input type="text" id="cmd-\${b.id}" placeholder="Command (Private to Organizer)" required \${!isOpen ? 'disabled' : ''} />
+              <input type="tel" id="phone-\${b.id}" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" oninput="window.filterPhoneInput(this)" placeholder="10-Digit Phone (Numbers Only, e.g. 9015551234)" required \${!isOpen ? 'disabled' : ''} />
+              <input type="email" id="email-\${b.id}" placeholder="Email Address (Private to Organizer)" required \${!isOpen ? 'disabled' : ''} />
               <div style="display:flex; gap:8px;">
-                <input type="number" id="amt-${b.id}" min="${nextMin}" step="${settings.increment}" value="${nextMin}" style="flex:1;" required ${!isOpen ? 'disabled' : ''} />
-                <button type="submit" class="btn-bid" ${!isOpen ? 'disabled' : ''}>Bid Min $${nextMin}</button>
+                <input type="number" id="amt-\${b.id}" min="\${nextMin}" step="\${settings.increment}" value="\${nextMin}" style="flex:1;" required ${!isOpen ? 'disabled' : ''} />
+                <button type="submit" class="btn-bid" \${!isOpen ? 'disabled' : ''}>Bid Min \$\${nextMin}</button>
               </div>
               <div id="msg-${b.id}" class="msg"></div>
             </form>
@@ -397,210 +452,4 @@
     const command = document.getElementById(`cmd-${basketId}`).value.trim();
     const rawPhone = document.getElementById(`phone-${basketId}`).value.replace(/\D/g, "");
     const email = document.getElementById(`email-${basketId}`).value.trim();
-    const amount = parseFloat(document.getElementById(`amt-${basketId}`).value);
-
-    if (rawPhone.length !== 10) {
-      msgEl.style.color = "red";
-      msgEl.innerText = "❌ Please enter exactly 10 digits for your phone number (numbers only).";
-      return;
-    }
-
-    const formattedPhone = formatPhoneDigits(rawPhone);
-
-    const bBids = publicBids.filter(x => x.basketId === basketId).sort((a,b) => b.amount - a.amount);
-    const liveMin = bBids[0] ? (bBids[0].amount + Number(settings.increment)) : Number(settings.minBid);
-
-    if (isNaN(amount) || amount < liveMin) {
-      msgEl.style.color = "red";
-      msgEl.innerText = `❌ Bid must be at least $${liveMin.toFixed(2)}.`;
-      return;
-    }
-
-    const initials = getInitials(fullName);
-    const timestamp = Date.now();
-
-    try {
-      // Public record ONLY stores basketId, initials, amount, and timestamp (NO command, NO phone, NO email, NO full name)
-      await addDoc(collection(db, "public_bids"), { basketId, initials, amount, timestamp });
-      // Private record stores full details for the organizer
-      await addDoc(collection(db, "private_bids"), { basketId, fullName, initials, command, phone: formattedPhone, email, amount, timestamp });
-      msgEl.style.color = "green";
-      msgEl.innerText = `✅ Bid of $${amount.toFixed(2)} placed!`;
-    } catch (err) {
-      msgEl.style.color = "red";
-      msgEl.innerText = "❌ Error saving bid. Check connection.";
-    }
-  };
-
-  setInterval(() => {
-    const now = Date.now();
-    const startMs = parseCST(settings.startTime);
-    const endMs = parseCST(settings.endTime);
-    const banner = document.getElementById("timer-banner");
-
-    if (now < startMs) {
-      banner.className = "timer-banner";
-      banner.innerText = `⏳ Auction Opens In: ${formatMs(startMs - now)} (CST)`;
-    } else if (now >= startMs && now < endMs) {
-      banner.className = "timer-banner open";
-      banner.innerText = `🟢 Auction LIVE! Closes In: ${formatMs(endMs - now)} (CST)`;
-    } else {
-      banner.className = "timer-banner closed";
-      banner.innerText = `🔴 Auction Closed (${settings.endTime.replace("T", " ")} CST)`;
-    }
-  }, 1000);
-
-  function formatMs(ms) {
-    const s = Math.floor(ms / 1000);
-    const d = Math.floor(s / 86400);
-    const h = Math.floor((s % 86400) / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    const sec = s % 60;
-    return `${d}d ${h}h ${m}m ${sec}s`;
-  }
-
-  window.toggleAdmin = () => {
-    const p = document.getElementById("admin-panel");
-    p.style.display = p.style.display === "block" ? "none" : "block";
-  };
-
-  window.unlockAdmin = () => {
-    const pass = document.getElementById("admin-pass").value;
-    if (pass === "FCPOA2026") {
-      document.getElementById("admin-login").style.display = "none";
-      document.getElementById("admin-content").style.display = "block";
-      renderAdminEditors();
-      loadPrivateBids();
-    } else {
-      document.getElementById("admin-err").innerText = "Invalid Passcode.";
-    }
-  };
-
-  window.handleImageUpload = (event, basketId) => {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const img = new Image();
-      img.onload = function() {
-        const canvas = document.createElement("canvas");
-        const MAX_WIDTH = 600;
-        const scale = MAX_WIDTH / img.width;
-        canvas.width = MAX_WIDTH;
-        canvas.height = img.height * scale;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        pendingImages[basketId] = canvas.toDataURL("image/jpeg", 0.75);
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  };
-
-  window.saveSettings = async () => {
-    const updatedDetails = {};
-    DEFAULT_BASKETS.forEach(b => {
-      updatedDetails[b.id] = {
-        summary: document.getElementById(`sum-${b.id}`).value.trim(),
-        items: [
-          document.getElementById(`item1-${b.id}`).value.trim(),
-          document.getElementById(`item2-${b.id}`).value.trim(),
-          document.getElementById(`item3-${b.id}`).value.trim(),
-          document.getElementById(`item4-${b.id}`).value.trim()
-        ]
-      };
-    });
-
-    const newSettings = {
-      minBid: Number(document.getElementById("cfg-min").value),
-      increment: Number(document.getElementById("cfg-inc").value),
-      startTime: document.getElementById("cfg-start").value,
-      endTime: document.getElementById("cfg-end").value,
-      images: { ...(settings.images || {}), ...pendingImages },
-      details: updatedDetails,
-      passcode: "FCPOA2026"
-    };
-    await setDoc(doc(db, "auction", "settings"), newSettings);
-    document.getElementById("save-status").innerText = "✅ Saved!";
-    setTimeout(() => document.getElementById("save-status").innerText = "", 3000);
-  };
-
-  // One-click Clear All Bids for Organizer
-  window.clearAllBids = async () => {
-    if (!confirm("Are you sure you want to delete ALL public and private bids? Use this to clear test bids.")) return;
-    const pubSnap = await getDocs(collection(db, "public_bids"));
-    const privSnap = await getDocs(collection(db, "private_bids"));
-    const deletions = [];
-    pubSnap.forEach(d => deletions.push(deleteDoc(doc(db, "public_bids", d.id))));
-    privSnap.forEach(d => deletions.push(deleteDoc(doc(db, "private_bids", d.id))));
-    await Promise.all(deletions);
-    alert("✅ All test bids have been cleared!");
-  };
-
-  function loadPrivateBids() {
-    onSnapshot(query(collection(db, "private_bids"), orderBy("timestamp", "desc")), (snap) => {
-      privateBids = snap.docs.map(d => d.data());
-      renderAdminTables();
-    });
-  }
-
-  function renderAdminTables() {
-    const winnersBody = document.getElementById("winners-body");
-    winnersBody.innerHTML = DEFAULT_BASKETS.map(b => {
-      const bBids = privateBids.filter(x => x.basketId === b.id).sort((a,b) => b.amount - a.amount);
-      const win = bBids[0];
-      if (!win) return `<tr><td><strong>${b.name}</strong></td><td colspan="7">No bids placed</td></tr>`;
-      const timeStr = new Date(win.timestamp).toLocaleString("en-US", { timeZone: "America/Chicago" });
-      return `
-        <tr>
-          <td><strong>${b.name}</strong></td>
-          <td style="color:green; font-weight:bold;">$${win.amount.toFixed(2)}</td>
-          <td>${win.fullName}</td>
-          <td>${win.initials}</td>
-          <td>${win.command}</td>
-          <td>${ formatPhoneDigits(win.phone || "") }</td>
-          <td>${win.email || "N/A"}</td>
-          <td>${timeStr}</td>
-        </tr>
-      `;
-    }).join("");
-
-    const allBody = document.getElementById("all-bids-body");
-    allBody.innerHTML = privateBids.map(b => {
-      const bName = DEFAULT_BASKETS.find(x => x.id === b.basketId)?.name || b.basketId;
-      const timeStr = new Date(b.timestamp).toLocaleString("en-US", { timeZone: "America/Chicago" });
-      return `
-        <tr>
-          <td>${bName}</td>
-          <td>$${b.amount.toFixed(2)}</td>
-          <td>${b.fullName}</td>
-          <td>${b.initials}</td>
-          <td>${b.command}</td>
-          <td>${ formatPhoneDigits(b.phone || "") }</td>
-          <td>${b.email || "N/A"}</td>
-          <td>${timeStr}</td>
-        </tr>
-      `;
-    }).join("");
-  }
-
-  window.exportCSV = () => {
-    let csv = "Basket,Status,Bid Amount,Full Name,Public Initials,Command,Phone Number,Email Address,Timestamp (CST)\n";
-    DEFAULT_BASKETS.forEach(b => {
-      const bBids = privateBids.filter(x => x.basketId === b.id).sort((a,b) => b.amount - a.amount);
-      bBids.forEach((bid, idx) => {
-        const status = idx === 0 ? "WINNER" : "Outbid";
-        const timeStr = new Date(bid.timestamp).toLocaleString("en-US", { timeZone: "America/Chicago" }).replace(",", "");
-        csv += `"${b.name}","${status}","$${bid.amount.toFixed(2)}","${bid.fullName}","${bid.initials}","${bid.command}","${formatPhoneDigits(bid.phone || "")}","${bid.email || ""}","${timeStr}"\n`;
-      });
-    });
-    const blob = new Blob([csv], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "MNCC_FCPOA_Auction_Results.csv";
-    a.click();
-  };
-</script>
-</body>
-</html>
+   
