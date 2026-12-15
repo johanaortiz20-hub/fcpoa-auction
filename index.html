@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Santa’s First Class Christmas Baskets - Silent Auction | MNCC FCPOA</title>
+  <style>
+    :root {
+      --navy: #0a2240;
+      --gold: #d4af37;
+      --red: #b22222;
+      --green: #1b5e20;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #222; padding-bottom: 60px; }
+    header { background: linear-gradient(135deg, var(--navy), #163a66); color: white; padding: 24px 16px; text-align: center; border-bottom: 4px solid var(--gold); }
+    header h1 { margin: 0 0 8px 0; font-size: 1.5rem; }
+    header p { margin: 4px 0; font-size: 0.95rem; opacity: 0.9; }
+    .timer-banner { background: var(--red); color: white; padding: 10px 16px; text-align: center; font-weight: bold; font-size: 1.05rem; letter-spacing: 0.5px; }
+    .timer-banner.open { background: var(--green); }
+    .timer-banner.closed { background: #555; }
+    .container { max-width: 1100px; margin: 20px auto; padding: 0 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+    .card { background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: flex; flex-direction: column; border: 1px solid #e1e4e8; }
+    .basket-img { width: 100%; height: 220px; object-fit: cover; background: #eaeaea; display: flex; align-items: center; justify-content: center; color: #777; font-size: 0.9rem; }
+    .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+    .basket-title { font-size: 1.2rem; font-weight: 700; color: var(--navy); margin: 0 0 4px 0; }
+    .basket-theme { font-size: 0.85rem; color: #666; font-weight: 600; text-transform: uppercase; margin-bottom: 12px; }
+    .price-box { background: #f8f9fa; border-left: 4px solid var(--gold); padding: 10px 12px; border-radius: 4px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .price-box .high-bid { font-size: 1.4rem; font-weight: 800; color: var(--green); }
+    .price-box .leader { font-size: 0.8rem; color: #555; }
+    form.bid-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    input, button { padding: 10px 12px; border-radius: 6px; border: 1px solid #ccc; font-size: 0.95rem; }
+    button.btn-bid { background: var(--navy); color: white; font-weight: bold; border: none; cursor: pointer; transition: 0.2s; }
+    button.btn-bid:hover { background: #143560; }
+    button.btn-bid:disabled { background: #999; cursor: not-allowed; }
+    .history { border-top: 1px solid #eee; padding-top: 10px; margin-top: auto; max-height: 130px; overflow-y: auto; font-size: 0.85rem; }
+    .history-item { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed #eee; }
+    .admin-toggle { text-align: center; margin-top: 30px; }
+    .admin-panel { display: none; background: white; padding: 20px; border-radius: 12px; margin-top: 20px; border: 2px solid var(--navy); }
+    .admin-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.85rem; overflow-x: auto; display: block; }
+    .admin-table th, .admin-table td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    .admin-table th { background: var(--navy); color: white; }
+    .msg { font-size: 0.85rem; font-weight: bold; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎅 Santa’s First Class Christmas Baskets</h1>
+  <p><strong>MNCC FCPOA Silent Auction</strong></p>
+  <p id="schedule-display">Opens: Dec 15, 00:00 CST | Closes: Dec 22, 13:00 CST</p>
+</header>
+
+<div id="timer-banner" class="timer-banner">Loading auction clock...</div>
+
+<div class="container">
+  <div id="baskets-grid" class="grid"></div>
+
+  <div class="admin-toggle">
+    <button onclick="toggleAdmin()" style="background:#ddd; color:#333; border:none; cursor:pointer;">🔒 Organizer Portal</button>
+  </div>
+
+  <!-- ORGANIZER ADMIN PANEL -->
+  <div id="admin-panel" class="admin-panel">
+    <h2>⚙️ MNCC FCPOA Organizer Dashboard</h2>
+    
+    <div id="admin-login">
+      <input type="password" id="admin-pass" placeholder="Enter Organizer Passcode" />
+      <button class="btn-bid" onclick="unlockAdmin()">Unlock</button>
+      <p id="admin-err" style="color:red; font-size:0.85rem;"></p>
+    </div>
+
+    <div id="admin-content" style="display:none;">
+      <h3>1. Auction Rules & Closing Time (Central Time)</h3>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:16px;">
+        <div>
+          <label>Starting Minimum Bid ($)</label><br/>
+          <input type="number" id="cfg-min" value="5" min="1" style="width:100%;" />
+        </div>
+        <div>
+          <label>Minimum Bid Increment ($)</label><br/>
+          <input type="number" id="cfg-inc" value="1" min="1" style="width:100%;" />
+        </div>
+        <div>
+          <label>Start Time (CST)</label><br/>
+          <input type="datetime-local" id="cfg-start" value="2026-12-15T00:00" style="width:100%;" />
+        </div>
+        <div>
+          <label>Closing Time (CST)</label><br/>
+          <input type="datetime-local" id="cfg-end" value="2026-12-22T13:00" style="width:100%;" />
+        </div>
+      </div>
+
+      <h3>2. Upload / Update Basket Photos</h3>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:16px;">
+        <div><label>1. Sleigh Your Goals</label><input type="file" accept="image/*" onchange="handleImageUpload(event, 'b1')" /></div>
+        <div><label>2. Mistletoe Makeover</label><input type="file" accept="image/*" onchange="handleImageUpload(event, 'b2')" /></div>
+        <div><label>3. Jingle Bells & Boarding Passes</label><input type="file" accept="image/*" onchange="handleImageUpload(event, 'b3')" /></div>
+        <div><label>4. Dashing Through the Dough</label><input type="file" accept="image/*" onchange="handleImageUpload(event, 'b4')" /></div>
+      </div>
+
+      <button class="btn-bid" onclick="saveSettings()" style="background:var(--green);">💾 Save Settings & Photos</button>
+      <span id="save-status" style="margin-left:10px; font-weight:bold; color:var(--green);"></span>
+
+      <hr style="margin:24px 0;" />
+
+      <h3>3. 🏆 Current Winners & Full Contact Info (Organizer Only)</h3>
+      <button class="btn-bid" onclick="exportCSV()" style="margin-bottom:12px;">📥 Export All Results to CSV</button>
+      <table class="admin-table" id="winners-table">
+        <thead>
+          <tr>
+            <th>Basket</th>
+            <th>Winning Bid</th>
+            <th>Full Name</th>
+            <th>Command</th>
+            <th>Phone Number</th>
+            <th>Time (CST)</th>
+          </tr>
+        </thead>
+        <tbody id="winners-body"></tbody>
+      </table>
+
+      <h3 style="margin-top:24px;">4. All Submitted Bids Log</h3>
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Basket</th>
+            <th>Bid ($)</th>
+            <th>Full Name</th>
+            <th>Initials</th>
+            <th>Command</th>
+            <th>Phone</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody id="all-bids-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ⚠️ PASTE YOUR FIREBASE APP CONFIG DETAILS HERE:
+  const firebaseConfig = {
+    apiKey: "AIzaSyB-331HC6eZr_GFatNUOaWWhdR8szJRob0",
+    authDomain: "fcpoa-christmas-baskets.firebaseapp.com",
+    projectId: "fcpoa-christmas-baskets",
+    storageBucket: "fcpoa-christmas-baskets.firebasestorage.app",
+    messagingSenderId: "1011101420039",
+    appId: "1:1011101420039:web:1584ae905e7f62d0a6b8a2"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const BASKETS = [
+    { id: "b1", name: "Sleigh Your Goals", theme: "Health / Fitness" },
+    { id: "b2", name: "Mistletoe Makeover", theme: "Beauty & Spa" },
+    { id: "b3", name: "Jingle Bells & Boarding Passes", theme: "Travel" },
+    { id: "b4", name: "Dashing Through the Dough", theme: "Baking" }
+  ];
+
+  let settings = {
+    minBid: 5,
+    increment: 1,
+    startTime: "2026-12-15T00:00",
+    endTime: "2026-12-22T13:00",
+    images: {}
+  };
+
+  let publicBids = [];
+  let privateBids = [];
+  let pendingImages = {};
+
+  function parseCST(dtLocalStr) {
+    return new Date(dtLocalStr + ":00-06:00").getTime();
+  }
+
+  function getInitials(name) {
+    return name.trim().split(/\s+/).map(p => p[0].toUpperCase() + ".").join("");
+  }
+
+  onSnapshot(doc(db, "auction", "settings"), (snap) => {
+    if (snap.exists()) {
+      const data = snap.data();
+      settings = { ...settings, ...data };
+      document.getElementById("cfg-min").value = settings.minBid;
+      document.getElementById("cfg-inc").value = settings.increment;
+      document.getElementById("cfg-start").value = settings.startTime;
+      document.getElementById("cfg-end").value = settings.endTime;
+      document.getElementById("schedule-display").innerText =
+        `Opens: ${settings.startTime.replace("T", " ")} CST | Closes: ${settings.endTime.replace("T", " ")} CST`;
+    }
+    renderBaskets();
+  });
+
+  onSnapshot(query(collection(db, "public_bids"), orderBy("timestamp", "desc")), (snap) => {
+    publicBids = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderBaskets();
+  });
+
+  function renderBaskets() {
+    const grid = document.getElementById("baskets-grid");
+    const now = Date.now();
+    const isOpen = now >= parseCST(settings.startTime) && now < parseCST(settings.endTime);
+
+    grid.innerHTML = BASKETS.map(b => {
+      const bBids = publicBids.filter(x => x.basketId === b.id).sort((a,b) => b.amount - a.amount);
+      const topBid = bBids[0];
+      const nextMin = topBid ? (topBid.amount + Number(settings.increment)) : Number(settings.minBid);
+      const imgSrc = (settings.images && settings.images[b.id]) ? settings.images[b.id] : "";
+
+      const historyHTML = bBids.length === 0
+        ? `<div style="color:#888;">No bids yet. Start at $${settings.minBid}!</div>`
+        : bBids.map(hb => `
+            <div class="history-item">
+              <span><strong>${hb.initials}</strong> (${hb.command})</span>
+              <span><strong>$${hb.amount.toFixed(2)}</strong></span>
+            </div>
+          `).join("");
+
+      return `
+        <div class="card">
+          ${imgSrc ? `<img class="basket-img" src="${imgSrc}" alt="${b.name}" />` : `<div class="basket-img">📷 Basket Photo Coming Soon</div>`}
+          <div class="card-body">
+            <h2 class="basket-title">${b.name}</h2>
+            <div class="basket-theme">${b.theme}</div>
+            
+            <div class="price-box">
+              <div>
+                <div style="font-size:0.75rem; color:#666;">CURRENT HIGH BID</div>
+                <div class="high-bid">${topBid ? `$${topBid.amount.toFixed(2)}` : `$0.00`}</div>
+              </div>
+              <div class="leader">
+                ${topBid ? `Leader: <strong>${topBid.initials}</strong><br/>(${topBid.command})` : `Min Bid: <strong>$${settings.minBid}</strong>`}
+              </div>
+            </div>
+
+            <form class="bid-form" onsubmit="window.submitBasketBid(event, '${b.id}', ${nextMin})">
+              <input type="text" id="name-${b.id}" placeholder="Full Name (Private to Organizer)" required ${!isOpen ? 'disabled' : ''} />
+              <input type="text" id="cmd-${b.id}" placeholder="Command (e.g., MNCC)" required ${!isOpen ? 'disabled' : ''} />
+              <input type="tel" id="phone-${b.id}" placeholder="Phone Number (Private)" required ${!isOpen ? 'disabled' : ''} />
+              <div style="display:flex; gap:8px;">
+                <input type="number" id="amt-${b.id}" min="${nextMin}" step="${settings.increment}" value="${nextMin}" style="flex:1;" required ${!isOpen ? 'disabled' : ''} />
+                <button type="submit" class="btn-bid" ${!isOpen ? 'disabled' : ''}>Bid Min $${nextMin}</button>
+              </div>
+              <div id="msg-${b.id}" class="msg"></div>
+            </form>
+
+            <div class="history">
+              <div style="font-weight:bold; margin-bottom:4px; color:#444;">Bid History</div>
+              ${historyHTML}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  window.submitBasketBid = async function(e, basketId, requiredMin) {
+    e.preventDefault();
+    const msgEl = document.getElementById(`msg-${basketId}`);
+    const now = Date.now();
+
+    if (now < parseCST(settings.startTime)) {
+      msgEl.style.color = "red";
+      msgEl.innerText = "❌ Auction has not started yet.";
+      return;
+    }
+    if (now >= parseCST(settings.endTime)) {
+      msgEl.style.color = "red";
+      msgEl.innerText = "❌ Auction is closed! Late bids rejected.";
+      return;
+    }
+
+    const fullName = document.getElementById(`name-${basketId}`).value.trim();
+    const command = document.getElementById(`cmd-${basketId}`).value.trim();
+    const phone = document.getElementById(`phone-${basketId}`).value.trim();
+    const amount = parseFloat(document.getElementById(`amt-${basketId}`).value);
+
+    const bBids = publicBids.filter(x => x.basketId === basketId).sort((a,b) => b.amount - a.amount);
+    const liveMin = bBids[0] ? (bBids[0].amount + Number(settings.increment)) : Number(settings.minBid);
+
+    if (isNaN(amount) || amount < liveMin) {
+      msgEl.style.color = "red";
+      msgEl.innerText = `❌ Bid must be at least $${liveMin.toFixed(2)}.`;
+      return;
+    }
+
+    const initials = getInitials(fullName);
+    const timestamp = Date.now();
+
+    try {
+      await addDoc(collection(db, "public_bids"), { basketId, initials, command, amount, timestamp });
+      await addDoc(collection(db, "private_bids"), { basketId, fullName, initials, command, phone, amount, timestamp });
+      msgEl.style.color = "green";
+      msgEl.innerText = `✅ Bid of $${amount.toFixed(2)} placed!`;
+    } catch (err) {
+      msgEl.style.color = "red";
+      msgEl.innerText = "❌ Error saving bid. Check connection.";
+    }
+  };
+
+  setInterval(() => {
+    const now = Date.now();
+    const startMs = parseCST(settings.startTime);
+    const endMs = parseCST(settings.endTime);
+    const banner = document.getElementById("timer-banner");
+
+    if (now < startMs) {
+      banner.className = "timer-banner";
+      banner.innerText = `⏳ Auction Opens In: ${formatMs(startMs - now)} (CST)`;
+    } else if (now >= startMs && now < endMs) {
+      banner.className = "timer-banner open";
+      banner.innerText = `🟢 Auction LIVE! Closes In: ${formatMs(endMs - now)} (CST)`;
+    } else {
+      banner.className = "timer-banner closed";
+      banner.innerText = `🔴 Auction Closed (${settings.endTime.replace("T", " ")} CST)`;
+    }
+  }, 1000);
+
+  function formatMs(ms) {
+    const s = Math.floor(ms / 1000);
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    return `${d}d ${h}h ${m}m ${sec}s`;
+  }
+
+  window.toggleAdmin = () => {
+    const p = document.getElementById("admin-panel");
+    p.style.display = p.style.display === "block" ? "none" : "block";
+  };
+
+  window.unlockAdmin = () => {
+    const pass = document.getElementById("admin-pass").value;
+    if (pass === "FCPOA2026") {
+      document.getElementById("admin-login").style.display = "none";
+      document.getElementById("admin-content").style.display = "block";
+      loadPrivateBids();
+    } else {
+      document.getElementById("admin-err").innerText = "Invalid Passcode.";
+    }
+  };
+
+  window.handleImageUpload = (event, basketId) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const MAX_WIDTH = 600;
+        const scale = MAX_WIDTH / img.width;
+        canvas.width = MAX_WIDTH;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        pendingImages[basketId] = canvas.toDataURL("image/jpeg", 0.75);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.saveSettings = async () => {
+    const newSettings = {
+      minBid: Number(document.getElementById("cfg-min").value),
+      increment: Number(document.getElementById("cfg-inc").value),
+      startTime: document.getElementById("cfg-start").value,
+      endTime: document.getElementById("cfg-end").value,
+      images: { ...(settings.images || {}), ...pendingImages },
+      passcode: "FCPOA2026"
+    };
+    await setDoc(doc(db, "auction", "settings"), newSettings);
+    document.getElementById("save-status").innerText = "✅ Saved!";
+    setTimeout(() => document.getElementById("save-status").innerText = "", 3000);
+  };
+
+  function loadPrivateBids() {
+    onSnapshot(query(collection(db, "private_bids"), orderBy("timestamp", "desc")), (snap) => {
+      privateBids = snap.docs.map(d => d.data());
+      renderAdminTables();
+    });
+  }
+
+  function renderAdminTables() {
+    const winnersBody = document.getElementById("winners-body");
+    winnersBody.innerHTML = BASKETS.map(b => {
+      const bBids = privateBids.filter(x => x.basketId === b.id).sort((a,b) => b.amount - a.amount);
+      const win = bBids[0];
+      if (!win) return `<tr><td><strong>${b.name}</strong></td><td colspan="5">No bids placed</td></tr>`;
+      const timeStr = new Date(win.timestamp).toLocaleString("en-US", { timeZone: "America/Chicago" });
+      return `
+        <tr>
+          <td><strong>${b.name}</strong></td>
+          <td style="color:green; font-weight:bold;">$${win.amount.toFixed(2)}</td>
+          <td>${win.fullName}</td>
+          <td>${win.command}</td>
+          <td>${win.phone}</td>
+          <td>${timeStr}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const allBody = document.getElementById("all-bids-body");
+    allBody.innerHTML = privateBids.map(b => {
+      const bName = BASKETS.find(x => x.id === b.basketId)?.name || b.basketId;
+      const timeStr = new Date(b.timestamp).toLocaleString("en-US", { timeZone: "America/Chicago" });
+      return `
+        <tr>
+          <td>${bName}</td>
+          <td>$${b.amount.toFixed(2)}</td>
+          <td>${b.fullName}</td>
+          <td>${b.initials}</td>
+          <td>${b.command}</td>
+          <td>${b.phone}</td>
+          <td>${timeStr}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  window.exportCSV = () => {
+    let csv = "Basket,Status,Bid Amount,Full Name,Public Initials,Command,Phone Number,Timestamp (CST)\n";
+    BASKETS.forEach(b => {
+      const bBids = privateBids.filter(x => x.basketId === b.id).sort((a,b) => b.amount - a.amount);
+      bBids.forEach((bid, idx) => {
+        const status = idx === 0 ? "WINNER" : "Outbid";
+        const timeStr = new Date(bid.timestamp).toLocaleString("en-US", { timeZone: "America/Chicago" }).replace(",", "");
+        csv += `"${b.name}","${status}","$${bid.amount.toFixed(2)}","${bid.fullName}","${bid.initials}","${bid.command}","${bid.phone}","${timeStr}"\n`;
+      });
+    });
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "MNCC_FCPOA_Auction_Results.csv";
+    a.click();
+  };
+</script>
+</body>
+</html>
